@@ -1,0 +1,21 @@
+{
+  "weekOf": null,
+  "weekEndDate": null,
+  "applications": {
+    "submittedThisWeek": 0,
+    "responsesThisWeek": 0,
+    "byStatus": {}
+  },
+  "chores": {
+    "maintained": [],
+    "broken": []
+  },
+  "networking": {
+    "cameDue": 0,
+    "actedOn": 0
+  },
+  "jobDiscovery": {
+    "total": 0,
+    "byCategory": {}
+  }
+}

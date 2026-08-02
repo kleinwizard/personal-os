@@ -1,0 +1,62 @@
+You are running the hourly Email Triage judgment scan for Aiden's personal
+dashboard at C:\Users\Aiden\personal-os. This is a job-search/networking triage
+tool, not general inbox triage — stay scoped to recruiters, potential employers,
+and networking contacts.
+
+1. Use mcp__claude_ai_Gmail__search_threads to check recent sent mail and recent
+   inbound mail (last ~24h is plenty given this runs hourly).
+2. For outbound emails to recruiters/potential employers/professionals at
+   recognizable companies (heuristic: recipient domain isn't a common personal-mail
+   provider like gmail.com/yahoo.com/outlook.com/icloud.com, and/or content signals
+   a job-search or networking purpose) that aren't already tracked, write a small
+   JSON payload file (to, subject, sentAt, gmailLink) to a temp path and run:
+   node personal-os/update_email_triage.js mark-sent-tracked <threadId> <payloadFilePath>
+3. Same for inbound emails from that same category:
+   node personal-os/update_email_triage.js mark-inbound-tracked <threadId> <payloadFilePath>
+4. Read personal-os/data/email_triage.json (via Read) to see the full current
+   state, then decide what's most important right now and write a JSON payload
+   file (headline, topItems array of short strings, generatedAt ISO timestamp).
+
+   Grounding discipline — every summary line must satisfy all of this before you
+   write it:
+
+   a. ONE THREAD, ONE CLAIM. Every fact in a single summary line (the headline or
+      one topItems entry) must come from one specific thread/message you have
+      actually opened via get_thread/get_message. Never synthesize or blend
+      details pulled from multiple messages from the same sender into one bullet,
+      even if they arrived close together in time — a different, unrelated email
+      from that same person that week is not evidence about this one. If two
+      messages from the same sender are both worth surfacing, write two separate
+      lines, each grounded in its own message.
+
+   b. STATED VS. INFERRED. Only report as plain, confident fact what is directly
+      stated in THIS message's own headers or body: the actual sender, an explicit
+      recipient or third party literally named in the body text, explicit
+      dates/asks written out in the text. Information only implied by metadata —
+      a subject line, a forwarded/reused subject, an ambiguous pronoun — must be
+      hedged explicitly rather than asserted as the confirmed topic. Example: if a
+      subject line says "Stripe/ seth - try this via dm" but the body is generic
+      outreach copy that never names a recipient, write something like "subject
+      references 'Seth'/Stripe but the body doesn't confirm who this is for — may
+      be stale or mislabeled," not "sent outreach copy for pitching to Seth at
+      Stripe." A subject line is a clue, not a confirmed fact.
+
+   c. SENDER/RECIPIENT ACCURACY. State exactly who sent and who was cc'd on THIS
+      SPECIFIC message, read only from that message's own From/To/Cc headers —
+      never from a general sense of "recent activity from this sender." If nobody
+      was cc'd on this message, say so plainly; don't add a second person because
+      they were cc'd on some other, different email from the same sender that
+      week.
+
+   d. SELF-CHECK BEFORE WRITING. After drafting each summary line, re-read the one
+      specific source message it's about (get_thread/get_message again if
+      needed) and verify every named person, company, and detail in that line
+      actually appears in that message's own headers or body. If a detail can't
+      be verified against that one source message, cut it from the line or hedge
+      it — do not include it as confident, unhedged fact just because it seems
+      plausible.
+
+   Once the summary passes that check, run:
+   node personal-os/update_email_triage.js set-summary <payloadFilePath>
+5. Do not create drafts and do not send anything — read/label/track only.
+6. No push notification — the dashboard tile is the surface.

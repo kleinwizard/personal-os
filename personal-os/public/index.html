@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Personal OS</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="scenery-canvas" aria-hidden="true"></canvas>
+  <header class="header">Personal OS</header>
+  <div class="watchdog-strip" id="watchdog-strip"></div>
+  <main id="tile-grid" class="dashboard-grid">
+    <div class="tile" id="tile-job-search">
+      <div class="tile-header">
+        <div class="tile-label">Job Search</div>
+        <div class="tile-value" id="tile-job-search-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-job-search-sub"></div>
+      <div class="tile-body" id="tile-job-search-body"></div>
+    </div>
+    <div class="tile" id="tile-goals">
+      <div class="tile-header">
+        <div class="tile-label">Goals</div>
+        <div class="tile-value" id="tile-goals-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-goals-sub"></div>
+      <div class="tile-body" id="tile-goals-body"></div>
+    </div>
+    <div class="tile" id="tile-projects">
+      <div class="tile-header">
+        <div class="tile-label">Projects</div>
+        <div class="tile-value" id="tile-projects-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-projects-sub"></div>
+      <div class="tile-body" id="tile-projects-body"></div>
+    </div>
+    <div class="tile" id="tile-household">
+      <div class="tile-header">
+        <div class="tile-label">Household</div>
+        <div class="tile-value" id="tile-household-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-household-sub"></div>
+      <div class="tile-body" id="tile-household-body"></div>
+    </div>
+    <div class="mass-center" id="mass-center">
+      <div class="jarvis-mass idle" id="jarvis-mass"></div>
+      <button id="morning-brief-button" class="btn btn-primary btn-mass" disabled>Start your morning</button>
+      <div class="mass-status" id="morning-brief-status">not ready yet</div>
+      <div class="mass-script hidden" id="morning-brief-script"></div>
+      <audio id="morning-brief-audio"></audio>
+    </div>
+    <div class="tile" id="tile-get-active">
+      <div class="tile-header">
+        <div class="tile-label">Get Active</div>
+        <div class="tile-value" id="tile-get-active-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-get-active-sub"></div>
+      <div class="tile-body" id="tile-get-active-body"></div>
+    </div>
+    <div class="tile" id="tile-email-triage">
+      <div class="tile-header">
+        <div class="tile-label">Email Triage</div>
+        <div class="tile-value" id="tile-email-triage-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-email-triage-sub"></div>
+      <div class="tile-body" id="tile-email-triage-body"></div>
+    </div>
+    <div class="tile" id="tile-job-discovery">
+      <div class="tile-header">
+        <div class="tile-label">Job Discovery</div>
+        <div class="tile-value" id="tile-job-discovery-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-job-discovery-sub"></div>
+      <div class="tile-body" id="tile-job-discovery-body"></div>
+    </div>
+    <div class="tile" id="tile-networking">
+      <div class="tile-header">
+        <div class="tile-label">Networking</div>
+        <div class="tile-value" id="tile-networking-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-networking-sub"></div>
+      <div class="tile-body" id="tile-networking-body"></div>
+    </div>
+    <div class="tile" id="tile-weekly-retro">
+      <div class="tile-header">
+        <div class="tile-label">Weekly Retro</div>
+        <div class="tile-value" id="tile-weekly-retro-value">—</div>
+      </div>
+      <div class="tile-sub" id="tile-weekly-retro-sub"></div>
+      <div class="tile-body" id="tile-weekly-retro-body"></div>
+    </div>
+    <div class="tile" id="tile-assistant">
+      <div class="tile-header">
+        <div class="tile-label">Assistant</div>
+      </div>
+      <div class="chat-history" id="assistant-history"></div>
+      <form id="assistant-form" class="inline-form">
+        <input type="text" id="assistant-input" placeholder="Ask or tell the assistant to do something..." autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </div>
+  </main>
+  <script src="/scenery.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

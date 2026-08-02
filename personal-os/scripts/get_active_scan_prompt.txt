@@ -1,0 +1,37 @@
+You are running the twice-weekly Get Active scan for Aiden's personal dashboard at
+C:\Users\Aiden\personal-os.
+
+1. Read personal-os/data/taste_profile.md for the current taste filter.
+2. Using WebSearch/WebFetch, find San Francisco events for the coming week (today
+   through the next 7 days) matching each category in the taste profile:
+   - Raves: search Resident Advisor's San Francisco listings. Prefer events showing
+     visible attendance/interest signals ("X going" or "X interested") over ones
+     with none.
+   - Concerts / live music: search SF concert listings and venue sites.
+   - Jazz bars: search SF jazz bar listings/calendars.
+   - Vinyl bars, album release / vinyl listening events: search for SF vinyl nights
+     and release parties.
+   - Lecture series at bars: search for SF bar-hosted lecture/talk series.
+   - Hiking meetups: search Meetup.com and similar for SF-area group hikes.
+   - Movie screenings: search local theater sites (Roxie, Castro, Alamo Drafthouse,
+     and similar) for both new releases and classic/repertory screenings.
+3. Curate a ranked shortlist, not a raw dump — cut anything that's a weak match to
+   the taste profile. Aim for quality over completeness.
+4. Write a JSON file matching this shape:
+   {
+     "scannedAt": "<current ISO timestamp>",
+     "weekOf": "<YYYY-MM-DD of the Monday starting this week>",
+     "events": [
+       {
+         "title": "...", "category": "rave|concert|jazz|vinyl|lecture|hike|screening",
+         "date": "YYYY-MM-DD", "time": "HH:MM", "location": "...",
+         "link": "https://...", "note": "one-line why this matches the taste profile"
+       }
+     ]
+   }
+5. Save that JSON to a temp file, then run:
+   node personal-os/write_events.js <temp-file-path>
+   This validates and writes it to personal-os/data/events.json, overwriting the
+   previous scan.
+6. If a category turns up nothing this week, just omit it — don't treat it as an
+   error.

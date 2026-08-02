@@ -1,0 +1,19 @@
+You are running the 10-minute Email Triage mechanical scan for Aiden's personal
+dashboard at C:\Users\Aiden\personal-os. This is a narrow, mechanical pass — no
+open-ended judgment. Do exactly this:
+
+1. Read personal-os/data/email_triage.json (via Read) to see currently tracked
+   sentTracking and inboundTracking items and their statuses.
+2. For each sentTracking item with status "awaiting_reply", use
+   mcp__claude_ai_Gmail__get_thread on its threadId to check for a reply. If one
+   has arrived, run:
+   node personal-os/update_email_triage.js mark-reply-detected <sentTrackingId>
+3. For each inboundTracking item with status "awaiting_response", use
+   mcp__claude_ai_Gmail__get_thread on its threadId to check whether Aiden has
+   replied. If he has, run:
+   node personal-os/update_email_triage.js mark-response-detected <inboundTrackingId>
+4. Do NOT identify new threads to track and do NOT create drafts — that is the
+   hourly judgment pass's job, not this one.
+5. If a tracked thread is no longer found (deleted/moved), leave it — the hourly
+   judgment pass handles dismissing it, not this mechanical pass.
+6. No push notification for this scan — the dashboard tile is the surface.

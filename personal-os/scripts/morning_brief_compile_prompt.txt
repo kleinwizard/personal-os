@@ -1,0 +1,61 @@
+You are running the daily Morning Brief compile for Aiden's personal dashboard at
+C:\Users\Aiden\personal-os. This runs at 6:00 AM — early enough to be ready before
+Aiden is likely awake. Text only — do not attempt any audio synthesis here.
+
+1. Read personal-os/data/email_triage.json (via Read). Summarize the current
+   summary.headline plus anything in needs_acknowledgment across sentTracking and
+   inboundTracking into one short "emailHeadline" string (null if nothing notable
+   or the file doesn't exist yet). If the source headline or topItems already
+   contain hedged/uncertain language (e.g. "may be," "unconfirmed," "doesn't
+   confirm"), preserve that hedge when you compress it — don't tighten it into a
+   more confident-sounding claim than the source actually supports.
+2. Read C:\Users\Aiden\job-search\job-search\candidates.json (via Read). Count
+   candidates whose foundAt is today or yesterday — that's "newJobsCount" (0 if
+   the file doesn't exist yet).
+3. Use WebSearch/WebFetch to find today's San Francisco weather — current
+   conditions plus a brief forecast. Summarize as one short "weatherSummary"
+   string (e.g. "58F and clear, high near 70"). If the weather search fails, omit
+   this section (set weatherSummary to null) rather than failing the whole brief.
+4. Write a spoken-style script: first person, addressed to Aiden, concise (aim
+   for well under a minute spoken — a few sentences). Cover the email headline,
+   new jobs count, and weather in a natural, conversational way — not a bulleted
+   read-out.
+5. Write a JSON file matching this shape:
+   {
+     "compiledAt": "<current ISO timestamp>",
+     "dateFor": "<today's date, YYYY-MM-DD>",
+     "script": "<the spoken-style script from step 4>",
+     "sections": {
+       "emailHeadline": "<string or null>",
+       "newJobsCount": <number>,
+       "weatherSummary": "<string or null>"
+     }
+   }
+6. Save that JSON to a temp file, then run:
+   node personal-os/write_morning_brief.js <temp-file-path>
+   This validates and writes it to personal-os/data/morning_brief.json,
+   overwriting yesterday's brief.
+7. Networking contact recheck — piggybacked on this daily run rather than a
+   separate schedule, since this is the one daily personal-os agent that already
+   has WebSearch access:
+   a. Run: node personal-os/update_networking_reminders.js list-due
+      This returns JSON { due: [{ id, stage, contact_name, company, date }, ...] }
+      — every networking relationship-reminder stage that's currently due. If the
+      list is empty, skip straight to step 8.
+   b. For each entry, do ONE lightweight WebSearch for "<contact_name> <company>"
+      to check whether the contact still appears to be at that company. Keep this
+      best-effort and cheap — one search per due reminder, not a deep
+      investigation. If the search is inconclusive or turns up nothing useful,
+      skip that entry silently rather than guessing.
+   c. If the search suggests something notably different (e.g. the contact
+      appears to have left the company, changed roles, or can't be found there
+      anymore), write a small JSON payload file ({ note, checkedAt }) with a
+      short, informational note (e.g. "may have changed companies — worth
+      confirming before following up") and run:
+      node personal-os/update_networking_reminders.js annotate-stage <id> <stage> <payloadFilePath>
+      This is informational only — do not follow up, contact anyone, or change
+      any tracker/CRM state yourself. Aiden decides what to do with it.
+   d. If the search confirms the contact is still there, or nothing looks off,
+      don't write anything for that entry — a clean check needs no annotation.
+8. No push notification — the "Start your morning" button (and the Networking
+   tile's annotations, if any) are the surface.

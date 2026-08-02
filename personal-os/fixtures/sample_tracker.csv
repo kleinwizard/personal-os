@@ -1,0 +1,5 @@
+company,role,url,platform,category,status,date_added,date_applied,resume_file,cover_letter_file,notes
+Example Co,Strategy Intern,https://example.com/job/1,greenhouse,strategy_ops,to_apply,2026-07-20,,,,
+Other Co,GTM Intern,https://other.com/job/2,lever,gtm,submitted,2026-07-15,2026-07-16,resumes/Other Co.pdf,,
+Third Co,Product Intern,https://third.com/job/3,workday,product_ops,interview,2026-07-10,2026-07-11,resumes/Third Co.pdf,,Phone screen scheduled
+Closed Co,APM,https://closed.com/job/4,icims,apm,closed,2026-07-01,,,,Posting removed

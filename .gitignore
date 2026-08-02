@@ -1,0 +1,5 @@
+# Runtime logs written by the server and the startup script
+personal-os/data/.startup.log
+personal-os/data/.server.out.log
+personal-os/data/.server.err.log
+personal-os/data/.task_watchdog.lock

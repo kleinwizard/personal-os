@@ -1,0 +1,4 @@
+company,role,url,platform,category,status,date_added,date_applied,resume_file,cover_letter_file,notes
+Stale Co,Strategy Intern,https://stale.example.com/job/1,greenhouse,strategy_ops,submitted,2026-07-01,2026-07-06,resumes/Stale Co.pdf,,
+Fresh Co,GTM Intern,https://fresh.example.com/job/2,lever,gtm,submitted,2026-07-18,2026-07-18,resumes/Fresh Co.pdf,,
+Not Submitted Co,Product Intern,https://ns.example.com/job/3,workday,product_ops,to_apply,2026-07-19,,,,

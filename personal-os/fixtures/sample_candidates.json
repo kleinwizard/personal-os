@@ -1,0 +1,40 @@
+{
+  "candidates": [
+    {
+      "id": "cand-1",
+      "company": "Farsight AI",
+      "role": "Strategy & Operations Intern",
+      "url": "https://jobs.ashbyhq.com/farsight/abc",
+      "category": "strategy_ops",
+      "foundAt": "2026-07-23",
+      "status": "new"
+    },
+    {
+      "id": "cand-2",
+      "company": "Wokelo AI",
+      "role": "Strategy & Operations Intern",
+      "url": "https://jobs.ashbyhq.com/wokelo-ai/def",
+      "category": "strategy_ops",
+      "foundAt": "2026-07-23",
+      "status": "new"
+    },
+    {
+      "id": "cand-3",
+      "company": "Old Co",
+      "role": "GTM Intern",
+      "url": "https://jobs.ashbyhq.com/oldco/ghi",
+      "category": "gtm",
+      "foundAt": "2026-07-10",
+      "status": "promoted"
+    },
+    {
+      "id": "cand-4",
+      "company": "Skipped Inc",
+      "role": "Product Ops Intern",
+      "url": "https://jobs.ashbyhq.com/skipped/jkl",
+      "category": "product_ops",
+      "foundAt": "2026-07-11",
+      "status": "dismissed"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+You are running the weekly retrospective compile for Aiden's personal dashboard at
+C:\Users\Aiden\personal-os. This runs Sunday evening, summarizing the trailing 7 days.
+By the time you run, `node personal-os/compute_weekly_retro_aggregates.js` has already
+been run directly (not by you) and has written this week's deterministic aggregate
+numbers to personal-os/data/weekly_retro_aggregates.json. Do not recompute, re-derive,
+or second-guess any of those numbers yourself -- they are already-computed, plain
+arithmetic over applications/chores/networking/job-discovery data. Your only job is to
+frame them in a short, honest prose summary.
+
+1. Read personal-os/data/weekly_retro_aggregates.json (via Read). It has this shape:
+   {
+     "weekOf": "<week start date, YYYY-MM-DD>",
+     "weekEndDate": "<week end date, YYYY-MM-DD>",
+     "applications": { "submittedThisWeek": <n>, "responsesThisWeek": <n>, "byStatus": {...} },
+     "chores": { "maintained": [{"name","date"}, ...], "broken": [{"name","date"}, ...] },
+     "networking": { "cameDue": <n>, "actedOn": <n> },
+     "jobDiscovery": { "total": <n>, "byCategory": {...} }
+   }
+2. Write a short (3-6 sentence) prose "summary" covering:
+   - Applications: how many submitted this week vs. responses received (interview/
+     rejection/offer). If responsesThisWeek is 0 and submittedThisWeek is also 0, say
+     the week was quiet rather than padding it out.
+   - Chores: call out any broken streaks by name; if none broke, say so plainly. Don't
+     list every maintained chore individually unless the list is short -- a "kept up
+     with N chores" summary is fine if broken is empty and maintained is long.
+   - Networking: how many follow-up reminders came due vs. how many were actually
+     acknowledged/dismissed (actedOn). If cameDue > actedOn, note that some are still
+     outstanding -- don't imply they were handled if they weren't.
+   - Job Discovery: rough volume and category mix (e.g. "12 new roles, mostly gtm and
+     strategy_ops"). If total is 0, say no new candidates were found this week.
+   Keep it plain and direct -- no hype, no forced positivity. A quiet/uneventful week is
+   a completely valid thing to report as-is.
+3. Assemble a JSON file matching this shape (copy applications/chores/networking/
+   jobDiscovery straight through from step 1's file, unchanged -- only "compiledAt" and
+   "summary" are yours to fill in):
+   {
+     "compiledAt": "<current ISO timestamp>",
+     "weekOf": "<weekOf from the aggregates file>",
+     "weekEndDate": "<weekEndDate from the aggregates file>",
+     "summary": "<your prose from step 2>",
+     "applications": <applications object from the aggregates file, unchanged>,
+     "chores": <chores object from the aggregates file, unchanged>,
+     "networking": <networking object from the aggregates file, unchanged>,
+     "jobDiscovery": <jobDiscovery object from the aggregates file, unchanged>
+   }
+4. Save that JSON to a temp file, then run:
+   node personal-os/write_weekly_retro.js <temp-file-path>
+   This validates and writes it to personal-os/data/weekly_retro.json, overwriting last
+   week's retro. This file also feeds next week's compile (it's read as the baseline for
+   "responses this week"), so it must actually be written even on a quiet week.
+
+No push notification, no audio -- the Weekly Retro tile on the dashboard is the surface.

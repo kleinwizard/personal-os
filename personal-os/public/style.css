@@ -1,0 +1,698 @@
+* { box-sizing: border-box; }
+
+:root {
+  /* Palette — Golden Hour (warm sunset), unchanged family, deepened for
+     contrast against the richer canvas scenery layered behind the tiles. */
+  --headline: #3d1c0d;
+  --label: #7a3b1e;
+  --label-soft: rgba(122, 59, 30, 0.75);
+  --label-softer: rgba(122, 59, 30, 0.58);
+  --divider: rgba(74, 34, 16, 0.16);
+
+  --tile-bg: linear-gradient(160deg, rgba(255, 250, 240, 0.34), rgba(255, 238, 219, 0.16));
+  --tile-bg-hover: linear-gradient(160deg, rgba(255, 250, 240, 0.44), rgba(255, 238, 219, 0.24));
+  --tile-border: rgba(255, 255, 255, 0.42);
+
+  --accent: #a8451a;
+  --accent-strong: #7a2e10;
+  --accent-grad: linear-gradient(135deg, #ffb35f 0%, #e8792f 55%, #c85a1f 100%);
+  --accent-grad-hover: linear-gradient(135deg, #ffc179 0%, #ee8438 55%, #d0631f 100%);
+  --accent-bg: rgba(255, 183, 94, 0.28);
+  --accent-border: #c9622f;
+  --overdue: #b3261e;
+
+  --field-bg: rgba(255, 250, 242, 0.55);
+  --field-border: rgba(122, 59, 30, 0.28);
+  --focus-ring: 0 0 0 3px rgba(255, 158, 74, 0.4);
+
+  /* Task watchdog status dots -- healthy reuses the accent palette's warm
+     amber isn't distinct enough from "retrying", so healthy gets an olive
+     green (still warm-family, reads as "good" without introducing a cool
+     blue that would clash with the sunset palette). */
+  --watchdog-healthy: #5c7a29;
+  --watchdog-retrying: #c9622f;
+  --watchdog-failed: var(--overdue);
+  --watchdog-unknown: rgba(122, 59, 30, 0.4);
+
+  /* Typography — serif for headline/value weight, humanist sans for labels
+     and body copy. System-installed fonts only, no webfont network dep. */
+  --font-serif: Constantia, Cambria, Georgia, "Times New Roman", serif;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  /* Spacing scale — used instead of ad-hoc pixel values. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --header-h: 52px;
+}
+
+html, body {
+  height: 100%;
+}
+
+html {
+  background: linear-gradient(180deg, #ffb26b 0%, #ff8c5a 40%, #ff6f61 70%, #c94f6d 100%);
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--headline);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ambient canvas scenery — sky/sun/water/clouds + occasional bird & surfer
+   sprites, all drawn in scenery.js. Fixed, full-viewport, strictly behind
+   tile content, never intercepts pointer events. */
+#scenery-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.header {
+  flex: 0 0 var(--header-h);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-6);
+  color: var(--headline);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(74, 34, 16, 0.2);
+}
+
+/* ---------------------------------------------------------------------
+   Task watchdog strip -- a slim inline status row under the header, one
+   small pill per scheduled task. Deliberately not another grid tile: the
+   5x3 dashboard-grid below is already fully tiled edge-to-edge, so a 9th/
+   10th cell would force a re-layout of every other tile's grid-column/row.
+   A compact strip is the least-disruptive surface for "is everything that
+   should have run today actually running" at a glance.
+--------------------------------------------------------------------- */
+
+.watchdog-strip {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-6);
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(74, 34, 16, 0.14);
+  font-family: var(--font-sans);
+}
+
+.watchdog-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--label-soft);
+  white-space: nowrap;
+}
+
+.watchdog-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--watchdog-unknown);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+.watchdog-healthy .watchdog-dot { background: var(--watchdog-healthy); }
+.watchdog-retrying .watchdog-dot { background: var(--watchdog-retrying); box-shadow: 0 0 6px rgba(201, 98, 47, 0.6); }
+.watchdog-failed .watchdog-dot { background: var(--watchdog-failed); box-shadow: 0 0 6px rgba(179, 38, 30, 0.6); }
+.watchdog-failed { color: var(--overdue); }
+
+.watchdog-empty {
+  font-size: 11px;
+  color: var(--label-softer);
+}
+
+@media (max-width: 900px) {
+  .watchdog-strip { padding: var(--sp-2) var(--sp-4); }
+}
+
+/* Strategic arrangement, placed by explicit grid lines rather than one
+   area name per tile — this lets the genuinely list-heavy trackers
+   (Email Triage: topline + waiting-on-reply + needs-response; Job
+   Discovery: ~15 live candidates) claim real double-size cells instead
+   of the same-size box every other tile gets. Compact tiles (Household,
+   Networking, Get Active, Goals, Projects, mass) stay single-cell.
+   5 columns x 3 rows, fully tiled, no gaps. */
+.dashboard-grid {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 0.9fr 1fr 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--sp-4);
+  /* Bottom padding is intentionally taller than the spacing scale would
+     suggest — it leaves a visible strip of the animated water scenery
+     showing beneath the tile grid (matching the sunset/horizon theme)
+     instead of the canvas being fully hidden behind opaque tiles. */
+  padding: var(--sp-4) var(--sp-5) 48px;
+}
+
+#tile-job-search    { grid-column: 1 / 2; grid-row: 1 / 2; }
+#mass-center        { grid-column: 2 / 3; grid-row: 1 / 2; }
+#tile-goals         { grid-column: 3 / 4; grid-row: 1 / 2; }
+#tile-job-discovery { grid-column: 4 / 6; grid-row: 1 / 3; }  /* biggest: ~15 candidates */
+#tile-household     { grid-column: 1 / 2; grid-row: 2 / 3; }
+#tile-email-triage  { grid-column: 2 / 3; grid-row: 2 / 4; }  /* tallest: deepest content */
+#tile-get-active    { grid-column: 3 / 4; grid-row: 2 / 3; }
+#tile-projects      { grid-column: 1 / 2; grid-row: 3 / 4; }
+#tile-networking    { grid-column: 3 / 4; grid-row: 3 / 4; }
+#tile-assistant     { grid-column: 4 / 6; grid-row: 3 / 4; }
+
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body { overflow: auto; }
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .tile, .mass-center {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    height: auto;
+  }
+  #mass-center        { order: 1; }
+  #tile-job-search    { order: 2; }
+  #tile-email-triage  { order: 3; }
+  #tile-job-discovery { order: 4; }
+  #tile-assistant     { order: 5; }
+  #tile-goals         { order: 6; }
+  #tile-projects      { order: 7; }
+  #tile-networking    { order: 8; }
+  #tile-household     { order: 9; }
+  #tile-get-active    { order: 10; }
+  .tile-body { max-height: 46vh; }
+}
+
+/* ---------------------------------------------------------------------
+   Tile cards — glassy cream surface, soft dimensional shadow over hard
+   borders, fills its grid cell and lets its own body scroll internally
+   so the page itself never needs to scroll.
+--------------------------------------------------------------------- */
+
+.tile,
+.mass-center {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4) var(--sp-5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 30px rgba(74, 34, 16, 0.16);
+  transition: box-shadow 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.tile:hover {
+  background: var(--tile-bg-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 38px rgba(74, 34, 16, 0.22);
+}
+
+.tile-placeholder {
+  opacity: 0.55;
+}
+
+.tile-placeholder:hover {
+  background: var(--tile-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 30px rgba(74, 34, 16, 0.16);
+}
+
+.tile-header {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+
+.tile-label {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--label);
+  margin-bottom: var(--sp-2);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.tile-value {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--headline);
+  letter-spacing: 0.2px;
+  text-align: right;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tile-sub {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  color: var(--label-soft);
+  margin-top: 2px;
+}
+
+.tile-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: var(--sp-3);
+  border-top: 1px solid var(--divider);
+  padding-top: var(--sp-3);
+  font-size: 13.5px;
+}
+
+.tile-empty {
+  font-size: 13.5px;
+  color: var(--label-softer);
+  margin: var(--sp-1) 0;
+}
+
+.tile-stat-line {
+  font-size: 12.5px;
+  color: var(--label-soft);
+  margin: 0 0 var(--sp-2);
+}
+
+.tile-subsection-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--label-softer);
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+
+.tile-more.hidden {
+  display: none;
+}
+
+.row-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.row-line:last-child {
+  border-bottom: none;
+}
+
+.row-annotation {
+  display: block;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--accent-strong);
+  margin-top: 3px;
+}
+
+.see-more-toggle {
+  background: none;
+  border: none;
+  color: var(--label-soft);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  padding: var(--sp-1) 0;
+}
+
+.see-more-toggle:hover {
+  color: var(--accent-strong);
+}
+
+/* ---------------------------------------------------------------------
+   Custom scrollbars — themed to match the warm palette instead of the
+   default OS chrome, applied to every internally-scrolling region.
+--------------------------------------------------------------------- */
+
+.tile-body,
+.chat-history {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 59, 30, 0.32) transparent;
+}
+
+.tile-body::-webkit-scrollbar,
+.chat-history::-webkit-scrollbar {
+  width: 7px;
+}
+
+.tile-body::-webkit-scrollbar-track,
+.chat-history::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tile-body::-webkit-scrollbar-thumb,
+.chat-history::-webkit-scrollbar-thumb {
+  background: rgba(122, 59, 30, 0.3);
+  border-radius: 8px;
+}
+
+.tile-body::-webkit-scrollbar-thumb:hover,
+.chat-history::-webkit-scrollbar-thumb:hover {
+  background: rgba(122, 59, 30, 0.48);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons — hierarchy by visual weight, not just label text. Primary/
+   affirmative actions get a filled warm gradient with soft shadow and a
+   gentle hover lift; destructive actions get a quiet outline/ghost so
+   the two are distinguishable at a glance.
+--------------------------------------------------------------------- */
+
+button {
+  font-family: var(--font-sans);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  appearance: none;
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.btn-primary {
+  background: var(--accent-grad);
+  color: #3d1806;
+  box-shadow: 0 3px 10px rgba(180, 90, 30, 0.35);
+}
+
+.btn-primary:hover {
+  background: var(--accent-grad-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(180, 90, 30, 0.42);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(180, 90, 30, 0.35);
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  color: var(--label);
+  border-color: rgba(122, 59, 30, 0.35);
+}
+
+.btn-ghost-danger:hover {
+  background: rgba(179, 38, 30, 0.08);
+  border-color: rgba(179, 38, 30, 0.45);
+  color: var(--overdue);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-mass {
+  padding: var(--sp-3) var(--sp-6);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+
+/* Legacy selector kept as a safety net for any row-line button that isn't
+   explicitly classed — resolves to the ghost treatment. */
+.row-line button:not(.btn) {
+  background: transparent;
+  border: 1px solid rgba(122, 59, 30, 0.3);
+  border-radius: var(--radius-sm);
+  color: var(--label);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------
+   Inputs & selects — default browser chrome fully removed (Aiden's
+   specific complaint re: "the white active field"), cream-glass surface
+   matching the tile system, warm focus ring instead of browser blue.
+--------------------------------------------------------------------- */
+
+.inline-form {
+  display: flex;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 var(--sp-1);
+  flex-wrap: wrap;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  color: var(--headline);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.3;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+input[type="text"],
+input[type="number"] {
+  flex: 1;
+  min-width: 90px;
+}
+
+input[type="text"]::placeholder,
+input[type="number"]::placeholder {
+  color: rgba(122, 59, 30, 0.5);
+}
+
+select {
+  padding-right: 26px;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3e%3cpath fill='%237a3b1e' d='M0 1.5 6 7.5 12 1.5 10.6 0 6 4.6 1.4 0z'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 7px;
+  cursor: pointer;
+}
+
+input[type="text"]:hover,
+input[type="number"]:hover,
+select:hover {
+  border-color: rgba(122, 59, 30, 0.45);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent-border);
+  box-shadow: var(--focus-ring);
+  background: rgba(255, 253, 248, 0.75);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.badge-overdue {
+  color: var(--overdue);
+  font-weight: 700;
+}
+
+.badge-ok {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------
+   Jarvis mass — morning brief centerpiece. Behavior unchanged (idle /
+   waking / talking), warm amber/cream glow matching the palette.
+--------------------------------------------------------------------- */
+
+.mass-center {
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  text-align: center;
+  gap: var(--sp-1);
+}
+
+.jarvis-mass {
+  width: 104px;
+  height: 104px;
+  margin-bottom: var(--sp-3);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3d6, #ffb04f 45%, #b5501f 85%);
+  filter: blur(2px);
+  box-shadow: 0 0 46px rgba(255, 176, 79, 0.5);
+  flex-shrink: 0;
+}
+
+.jarvis-mass.idle {
+  animation: jarvis-idle 6s ease-in-out infinite;
+}
+
+.jarvis-mass.waking {
+  animation: jarvis-waking 1.1s ease-out forwards;
+}
+
+.jarvis-mass.talking {
+  animation: jarvis-talking 0.9s ease-in-out infinite;
+}
+
+@keyframes jarvis-idle {
+  0%, 100% { transform: scale(1); border-radius: 50%; filter: blur(2px) brightness(1); }
+  50% { transform: scale(1.04); border-radius: 46% 54% 52% 48%; filter: blur(3px) brightness(1.08); }
+}
+
+@keyframes jarvis-waking {
+  0% { transform: scale(0.9); filter: blur(1px) brightness(0.8); }
+  60% { transform: scale(1.25); filter: blur(4px) brightness(1.6); }
+  100% { transform: scale(1.08); filter: blur(2px) brightness(1.25); }
+}
+
+@keyframes jarvis-talking {
+  0%, 100% { transform: scale(1.05); border-radius: 48% 52% 50% 50%; filter: blur(3px) brightness(1.3); }
+  25% { transform: scale(1.15); border-radius: 55% 45% 48% 52%; filter: blur(4px) brightness(1.5); }
+  50% { transform: scale(1.1); border-radius: 45% 55% 52% 48%; filter: blur(3px) brightness(1.4); }
+  75% { transform: scale(1.18); border-radius: 52% 48% 46% 54%; filter: blur(4px) brightness(1.5); }
+}
+
+.mass-status {
+  font-size: 12px;
+  color: var(--label-soft);
+  margin-top: var(--sp-1);
+  min-height: 14px;
+}
+
+.mass-script {
+  font-size: 12.5px;
+  color: var(--label);
+  margin-top: var(--sp-2);
+  max-width: 92%;
+  overflow-y: auto;
+  max-height: 30%;
+}
+
+.mass-script.hidden {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------
+   Assistant chat
+--------------------------------------------------------------------- */
+
+#tile-assistant {
+  padding-bottom: var(--sp-4);
+}
+
+.chat-history {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+  font-size: 13.5px;
+}
+
+.chat-message {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--headline);
+  white-space: pre-wrap;
+  max-width: 88%;
+}
+
+.chat-message.role-user {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.32);
+  border-color: rgba(74, 34, 16, 0.22);
+}
+
+.chat-message.role-assistant {
+  align-self: flex-start;
+  background: var(--accent-bg);
+  border-color: rgba(201, 98, 47, 0.35);
+}
+
+.chat-message.role-pending {
+  color: var(--label-soft);
+  font-style: italic;
+}
+
+#tile-assistant .inline-form {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
